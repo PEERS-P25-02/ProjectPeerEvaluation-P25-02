@@ -63,7 +63,7 @@ The historical October 31, 2026 full integration run at revision `d0088f7` passe
 
 On November 13, 2026, the `fix/staging-invitations-teams` worktree rebased onto `dc5f32e` passed `npm run test:integration -- src/backend/tests/integration/emailIntegration.test.js src/backend/tests/integration/authorization.test.js`: 55 tests in two files (seven invitation and 48 authorization), exit 0, isolated project cleanup verified. The test backend explicitly uses a zero invitation interval with Mailpit; backend unit tests separately verify the ten-second default using fake timers. This local pass does not establish Mailtrap Free acceptance, Render behavior, or CI enforcement.
 
-On December 1, 2026, `npm run test:integration` on `test/mixed-smtp-zip-setup` based on `9b29e9d` passed 202 tests across 15 files, including the SMTP 550 assertion in TC-INT-210. Run `6de34838eff0b9b6` exited 0 and verified cleanup.
+On December 2, 2026 (UTC), the hosted integration job checked out candidate `7384d8eb99b820fe8f14ae0009d40df5936fcbcd` and ran `npm run test:integration` with runtime coverage. All 202 tests across 15 files passed, including the SMTP 550 assertion in TC-INT-210. The runner exited 0 and verified cleanup. [GitHub Actions integration job](https://github.com/PEERS-P25-02/ProjectPeerEvaluation-P25-02/actions/runs/46788732470/job/143145382728)
 
 ## 7. Limitations and Remaining Coverage
 
