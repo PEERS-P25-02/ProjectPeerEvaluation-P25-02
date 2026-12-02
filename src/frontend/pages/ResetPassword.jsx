@@ -26,16 +26,12 @@ function ResetPassword() {
         (import.meta.env.PROD
           ? 'https://peer-evaluation-backend.onrender.com/api'
           : 'http://localhost:5000/api');
-      const res = await axios.post(`${baseURL}/auth/update-password`, {
+      await axios.post(`${baseURL}/auth/update-password`, {
         token,
         password: newPassword,
       });
-      if (res.data.success) {
-        setStatus('Password updated successfully! You can now log in.');
-        setTimeout(() => navigate('/'), 2000);
-      } else {
-        setStatus(res.data.message || 'Failed to update password.');
-      }
+      setStatus('Password updated successfully! You can now log in.');
+      setTimeout(() => navigate('/'), 2000);
     } catch (err) {
       setStatus('Failed to update password.');
     }
