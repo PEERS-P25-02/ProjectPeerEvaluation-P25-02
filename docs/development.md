@@ -95,6 +95,7 @@ Local `.env` files are ignored by Git; `.env.example` is tracked. Keep secrets o
 - Port conflicts: Vite requires port 3000; Compose publishes its services on localhost ports listed above. When changing ports, check the Vite API proxy and backend CORS configuration.
 - Database errors: check `MONGODB_URI`, confirm MongoDB is running as a replica set or sharded deployment, and inspect backend logs. A standalone-server transaction error requires a transaction-capable deployment; when using the Compose published port from a native backend, include `directConnection=true` in the URI.
 - Email failures: check SMTP host, port, authentication, and Mailpit inbox. The health endpoint does not verify SMTP.
+- Professor password reset: request a reset from the login page, then open the link in Mailpit. After a successful update, the form confirms the change and returns to login. The [browser regression](../tests/e2e/password-reset.spec.cjs) exercises the captured link and signs in with the new password.
 - Frontend API calls from a production build: confirm `VITE_API_BASE_URL` was supplied at build time; Compose uses `/api` with its Nginx proxy.
 
 ## Student roster CSV
@@ -113,7 +114,6 @@ Missing required values are reported as row errors. The initial check occurs bef
 
 ## Known limitations
 
-- Password-reset email links omit the hash route used by the frontend; a local manual test observed the link opening the login page (BUG-001). The backend's successful reset response also lacks the `success` field checked by the frontend (BUG-002); this second failure was identified by code inspection and has not been reproduced in the recorded verification. Capturing a reset email does not establish that the full flow works. See the [defect record](./archive/implementation-records/known-bugs.md) and related [regression documentation issue](https://github.com/PEERS-P25-02/ProjectPeerEvaluation-P25-02/issues/39).
 - Reminder email URLs also omit the frontend's hash route; this is a code-inspection finding and browser navigation has not been verified. Invitation URLs use the hash route. Mixed SMTP acceptance across recipients remains a test coverage gap, not a confirmed defect; see the [email integration record](./archive/implementation-records/email-integration.md).
 
 ## Tooling maintenance

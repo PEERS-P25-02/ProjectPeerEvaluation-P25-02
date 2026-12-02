@@ -201,7 +201,8 @@ async function sendPasswordResetEmail(
   frontendUrl = 'http://localhost:3000',
 ) {
   const baseUrl = process.env.FRONTEND_URL || frontendUrl;
-  const resetUrl = `${baseUrl}/reset-password/${token}`;
+  const resetUrl = new URL(baseUrl);
+  resetUrl.hash = `/reset-password/${encodeURIComponent(token)}`;
   const subject = 'Password Reset Request';
   const htmlContent = `
     <html>
@@ -211,11 +212,11 @@ async function sendPasswordResetEmail(
           <p>We received a request to reset your password. If you did not make this request, you can ignore this email.</p>
           <p>To reset your password, click the link below:</p>
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${resetUrl}" style="background-color: #2c5aa0; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>
+            <a href="${resetUrl.toString()}" style="background-color: #2c5aa0; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>
           </div>
           <p>This link will expire in 1 hour.</p>
           <hr style="margin-top: 30px; border: none; border-top: 1px solid #ddd;">
-          <p style="font-size: 12px; color: #888;">If you cannot click the link above, copy and paste this URL into your browser:<br>${resetUrl}</p>
+          <p style="font-size: 12px; color: #888;">If you cannot click the link above, copy and paste this URL into your browser:<br>${resetUrl.toString()}</p>
         </div>
       </body>
     </html>
