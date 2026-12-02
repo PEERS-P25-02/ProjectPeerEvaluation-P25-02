@@ -38,6 +38,8 @@ jobs:
       - run: npm ci
       - name: Check CI gate and coverage policy
         run: node --test scripts/ciGate.test.cjs scripts/regressionChanges.test.cjs scripts/integrationTestPaths.test.cjs scripts/coverage/coverage.test.cjs scripts/overallCoverage.test.cjs scripts/runCiCoverage.test.cjs scripts/deployStaging.test.cjs scripts/stagingHistory.test.cjs scripts/stagingCoordination.test.cjs scripts/stagingRollback.test.cjs
+      - name: Check Dependency-Check summary and gate behavior
+        run: python3 scripts/test_dependency_check_summary.py
   # Keep the build independent so it reports separately from quality and tests.
   frontend-build:
     name: Frontend Build
@@ -419,7 +421,8 @@ jobs:
           REPORT_OUTCOME: ${{ steps.dependency-check-reports.outcome }}
           UPLOAD_OUTCOME: ${{ steps.dependency-check-upload.outcome }}
           REPORT_JSON: ${{ steps.dependency-check-paths.outputs.reports }}/dependency-check-report.json
-          ARTIFACT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOB_LOG_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/job/${{ job.check_run_id }}
+          ARTIFACT_URL: ${{ steps.dependency-check-upload.outputs.artifact-url }}
         run: |
           python3 - <<'PY'
           import json
@@ -448,8 +451,7 @@ jobs:
           scan_code = os.environ.get('SCAN_EXIT_CODE', '')
           if scan_outcome != 'success':
               if scan_code == '15':
-                  details.append('Scanner exit code 15 indicates the configured CVSS 7 security gate failed.')
-                  error('The configured Dependency-Check CVSS 7 security gate failed; see the findings listed in the job summary.')
+                  error('The configured Dependency-Check CVSS 7 security gate failed (scanner exit code 15).')
               elif scan_code:
                   error(f'Dependency-Check scanner failed with exit code {scan_code}; inspect the scan step logs for scanner or setup errors.')
               elif os.environ['DATABASE_OUTCOME'] != 'success':
@@ -475,28 +477,37 @@ jobs:
                   package = dependency.get('packages')
                   package_name = package[0].get('id') if isinstance(package, list) and package and isinstance(package[0], dict) else None
                   package_name = package_name or dependency.get('fileName') or 'Unknown package'
+                  lockfile = str(dependency.get('filePath') or '').partition('?')[0].removeprefix('/src/') or 'Unknown lockfile'
                   for vulnerability in dependency.get('vulnerabilities', []):
                       if not isinstance(vulnerability, dict):
                           continue
                       scores = []
                       for key, field in (('cvssv2', 'score'), ('cvssv3', 'baseScore'), ('cvssv4', 'baseScore')):
                           value = vulnerability.get(key)
-                          if isinstance(value, dict):
-                              try:
-                                  scores.append(float(value[field]))
-                              except (KeyError, TypeError, ValueError):
-                                  pass
+                          value = value.get(field) if isinstance(value, dict) else None
+                          try:
+                              number = float(value) if not isinstance(value, bool) else None
+                          except (TypeError, ValueError, OverflowError):
+                              continue
+                          if number is not None and 0 <= number <= 10:
+                              scores.append(number)
                       score = max(scores) if scores else None
+                      severity = str(vulnerability.get('severity', '')).upper()
                       if score is not None and score >= 7:
-                          findings.append((package_name, vulnerability.get('name') or 'Unknown advisory', score))
+                          rating = f'CVSS {score:g}'
+                      elif score is None and severity in ('HIGH', 'CRITICAL'):
+                          rating = f'{severity}, unscored'
+                      else:
+                          continue
+                      findings.append((package_name, lockfile, vulnerability.get('name') or 'Unknown advisory', rating))
 
           if findings:
-              details.append(f'{len(findings)} finding(s) have an available CVSS score of 7.0 or higher:')
-              details.extend(f'- {summary_text(package)}: {summary_text(advisory)} (CVSS {score:g})' for package, advisory, score in findings)
+              details.append(f'**{len(findings)} high-severity finding(s)**')
+              details.extend(f'- {summary_text(package)} in {summary_text(lockfile)}: {summary_text(advisory)} ({rating})' for package, lockfile, advisory, rating in findings)
           elif scan_code == '15':
-              details.append('The report contained no parsable CVSS 7+ findings; inspect the original scan logs and full report.')
+              details.append('No CVSS 7+ or unscored HIGH/CRITICAL findings were available in the summary.')
           elif report is not None:
-              details.append('No findings with an available CVSS score of 7.0 or higher were listed in the validated report.')
+              details.append('No CVSS 7+ or unscored HIGH/CRITICAL findings were listed in the validated report.')
 
           if os.environ['UPLOAD_OUTCOME'] != 'success':
               error('Dependency-Check report artifact upload failed; the report may be unavailable from this run.')
@@ -506,13 +517,11 @@ jobs:
           if failures:
               summary_lines.extend(['', '**Failure reasons:**'])
               summary_lines.extend(f'- {summary_text(reason)}' for reason in failures)
-          if findings:
-              summary_lines.append(f'**{len(findings)} CVSS 7+ finding(s)**')
-          elif scan_outcome == 'success' and report is not None:
-              summary_lines.append('No CVSS 7+ findings reported.')
-          for detail in details:
-              summary_lines.append(detail)
-          summary_lines.extend(['', f'[Open run logs and the `owasp-dependency-check-report` artifact]({os.environ["ARTIFACT_URL"]}).'])
+          if details:
+              summary_lines.extend(['', *details])
+          summary_lines.extend(['', f'[Open Dependency-Check job logs]({os.environ["JOB_LOG_URL"]})'])
+          if os.environ.get('ARTIFACT_URL'):
+              summary_lines.append(f'[Download Dependency-Check reports]({os.environ["ARTIFACT_URL"]})')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
               summary.write('\n'.join(summary_lines) + '\n')
           print('\n'.join(summary_lines))

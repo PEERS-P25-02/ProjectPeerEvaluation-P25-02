@@ -61,14 +61,17 @@ GitHub requires it for merging.
 ## Security checks
 
 OWASP Dependency-Check 13.0.0 scans both npm lockfiles, including development
-dependencies, and fails for reported CVSS scores of 7 or higher, scanner errors,
-or missing or invalid reports. It requires a
+dependencies, and enforces its CVSS 7 threshold. Scanner errors and missing or
+invalid reports also fail the job. It requires a
 successfully updated vulnerability database no older than 48 hours. CI restores
 the shared database cache and does not update it. The scheduled/manual updater
 in `.github/workflows/security.yml` runs on the repository default branch,
 requires the `NVD_API_KEY` Actions secret, and saves the database cache only
 after a successful update and validation. Dependency-Check HTML and JSON
 reports are uploaded as `owasp-dependency-check-report`.
+The job summary lists findings by package version, lockfile, and advisory.
+It labels high and critical findings without a numeric score as unscored
+and links to the job logs and report artifact when available.
 
 Gitleaks scans the commits introduced by the event: PR base to head, merge base
 to merge-group head, or push before to after. New-branch pushes compare against
