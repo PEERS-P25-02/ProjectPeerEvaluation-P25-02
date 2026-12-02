@@ -21,8 +21,8 @@ the 74 expected critical-workflow outcomes.
 | API operation traceability reference | [API/database operation inventory](./api-database-operation-inventory.md) |
 
 The operation inventory's `OP-33` identifiers name API operations, not
-individual test cases. The [email limitations](./email-integration.md#7-limitations-and-remaining-coverage)
-retain the outstanding REG-CW05-09 mixed-acceptance gap.
+individual test cases. The [email integration record](./email-integration.md#6-test-results)
+includes the mixed SMTP acceptance result for REG-CW05-09.
 
 ## Evidence terms
 

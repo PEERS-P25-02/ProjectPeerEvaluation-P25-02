@@ -53,6 +53,8 @@ services:
     environment:
       # Enable runtime SMTP failure injection for tests; triggers start at 0%.
       MP_ENABLE_CHAOS: 'true'
+      # Reject recipients outside the fixture domain at RCPT TO.
+      MP_SMTP_ALLOWED_RECIPIENTS: '(?i)^[^@]+@example\.com$$'
     healthcheck:
       test: [CMD, /mailpit, readyz]
       interval: 2s
