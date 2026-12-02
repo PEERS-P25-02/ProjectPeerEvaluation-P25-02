@@ -56,14 +56,14 @@ Local Compose uses production-mode backend and frontend builds. Published ports 
 
 ## Standalone frontend image
 
-Build and run the production frontend image from the repository root:
+With the backend running locally on port 5000, build and run the production frontend image from the project root:
 
 ```bash
-docker build -t peers-frontend .
+docker build --build-arg VITE_API_BASE_URL=http://localhost:5000/api -t peers-frontend .
 docker run --rm --name peers-frontend -p 127.0.0.1:3000:80 peers-frontend
 ```
 
-Open <http://localhost:3000>. Nginx serves the compiled frontend and supports client-side routes. A standalone production build defaults to the deployed backend unless `VITE_API_BASE_URL` is supplied at build time. Compose builds with `VITE_API_BASE_URL=/api` and mounts `nginx/compose.conf` to proxy API calls to the backend service. The frontend image's Nginx default configuration does not add that Compose API proxy. See [Architecture](./architecture.md) for the container design.
+Open <http://localhost:3000>. Nginx serves the compiled frontend and supports client-side routes. For a standalone build with `npm run build`, also set `VITE_API_BASE_URL=http://localhost:5000/api` in the build environment. Standalone production builds default to the deployed backend when the variable is unset. Compose builds with `VITE_API_BASE_URL=/api` and mounts `nginx/compose.conf` to proxy API calls to the backend service. See [Architecture](./architecture.md) for the container design.
 
 ## Environment configuration reference
 
@@ -114,7 +114,7 @@ Missing required values are reported as row errors. The initial check occurs bef
 ## Known limitations
 
 - Password-reset email links omit the hash route used by the frontend; a local manual test observed the link opening the login page (BUG-001). The backend's successful reset response also lacks the `success` field checked by the frontend (BUG-002); this second failure was identified by code inspection and has not been reproduced in the recorded verification. Capturing a reset email does not establish that the full flow works. See the [defect record](./archive/implementation-records/known-bugs.md) and related [regression documentation issue](https://github.com/PEERS-P25-02/ProjectPeerEvaluation-P25-02/issues/39).
-- Reminder email URLs also omit the frontend's hash route; this is a code-inspection finding and browser navigation has not been verified. Invitation URLs use the hash route. Mixed SMTP acceptance across recipients remains a test coverage gap, not a confirmed defect; see the [email integration record](./archive/implementation-records/email-integration.md).
+- Evaluation reminder emails omit the hash route required to open the evaluation form. Pending students can also receive reminders without a usable invitation token. If SMTP rejects every reminder, the API can still return HTTP 200 and the page can report success. The regular invitation email uses the hash route.
 
 ## Tooling maintenance
 

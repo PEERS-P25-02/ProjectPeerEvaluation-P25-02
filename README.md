@@ -4,11 +4,11 @@ PEERS is a React application with an Express API for course and team management,
 
 ## Prerequisites
 
-- Git
+- Git if cloning the repository
 - Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` and npm 9 or newer (Node.js 24 LTS recommended)
 - Docker Engine and Docker Compose v2.24 or newer for the automated local setup
 
-Both npm packages enforce the Node.js and npm requirements. See [Getting Started](docs/getting-started.md) for the recommended setup, or the [development guide](docs/development.md) for manual setup and command references.
+Both npm packages enforce the Node.js and npm requirements. See [Getting Started](docs/getting-started.md) for local setup, including [setup from a ZIP](docs/getting-started.md#from-a-zip). The [development guide](docs/development.md) covers manual setup, command references, and [known limitations](docs/development.md#known-limitations).
 
 The [quality gate policy](docs/requirements/quality-gates.md) defines the agreed verification scope and pass/fail rules.
 

@@ -398,6 +398,69 @@ describe('evaluation invitation SMTP integration', () => {
     },
   );
 
+  it('REG-CW05-09 a course invitation batch records one SMTP acceptance and one rejection', async () => {
+    const { Student } = state.context.models;
+    const [acceptedFixture, rejectedFixture] = state.fixture.students;
+    const rejectedEmail = 'rejected-invitation@example.invalid';
+    await Student.findByIdAndUpdate(rejectedFixture._id, {
+      email: rejectedEmail,
+    });
+    const other = await makeForeignCourse();
+    const otherBefore = await foreignSnapshot(other);
+
+    const result = await request('POST', '/evaluations/send', {
+      deadline: '2026-12-01',
+    });
+    expect(result.status).toBe(502);
+    expect(result.body).toMatchObject({
+      emails_sent: 1,
+      total_students: 2,
+      failed: [expect.stringContaining(rejectedEmail)],
+    });
+    expect(result.body.failed[0]).toContain('550 5.1.0');
+
+    const [accepted, rejected] = await Promise.all([
+      Student.findById(acceptedFixture._id).lean(),
+      Student.findById(rejectedFixture._id).lean(),
+    ]);
+    expect(accepted.evaluation_token).toMatch(/\S/);
+    expect(rejected.evaluation_token).toMatch(/\S/);
+    expect(rejected.evaluation_token).not.toBe(accepted.evaluation_token);
+    expect(accepted.invitation_accepted_at).toBeInstanceOf(Date);
+    expect(rejected.invitation_accepted_at).toBeUndefined();
+
+    const [captured] = await capturedMessages(1);
+    await verifyInvitationAndContext(accepted, captured, state.fixture.course);
+
+    const status = await request('GET', '/evaluations/status');
+    expect(status.status).toBe(200);
+    expect(status.body).toMatchObject({
+      total_count: 2,
+      completed_count: 0,
+      pending_count: 2,
+      completion_rate: 0,
+      evaluations_sent: true,
+    });
+    expect(status.body.students).toHaveLength(2);
+    expect(status.body.students).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          email: accepted.email,
+          completed: false,
+          evaluation_token: accepted.evaluation_token,
+          invitation_accepted_at: accepted.invitation_accepted_at.toISOString(),
+        }),
+        expect.objectContaining({
+          email: rejectedEmail,
+          completed: false,
+          evaluation_token: rejected.evaluation_token,
+          invitation_accepted_at: null,
+        }),
+      ]),
+    );
+    expect(await foreignSnapshot(other)).toEqual(otherBefore);
+  });
+
   it('REG-CW07-03 already accepted invitations stay accepted after a failed resend', async () => {
     const initial = await request('POST', '/evaluations/send', {});
     expect(initial.status).toBe(200);

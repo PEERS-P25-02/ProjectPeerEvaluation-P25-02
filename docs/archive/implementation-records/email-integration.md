@@ -12,11 +12,13 @@ The [isolated integration environment](./integration-test-environment.md) starts
 
 The invitation suite uses Mailpit's [Chaos API](https://github.com/axllent/mailpit/blob/v1.27.4/server/apiv1/chaos.go) to inject deterministic SMTP 451 rejection with 100% probability at either the sender or recipient stage. Each case restores and verifies the original [Chaos configuration](https://mailpit.axllent.org/docs/integration/chaos/) in a `finally` block before retry. Successful sends record `invitation_accepted_at` only after SMTP acceptance while the emailed token is current. Rejected sends retain generated tokens for retry without marking them accepted.
 
+The integration Compose stack also limits SMTP recipients to the `example.com` fixture domain. The mixed-acceptance case uses an `example.invalid` recipient to trigger an SMTP 550 rejection in the same request that sends an accepted invitation.
+
 ## 3. Test Organization
 
 | Test file | Email assertions documented here |
 | --- | --- |
-| [`emailIntegration.test.js`](../../../src/backend/tests/integration/emailIntegration.test.js) | Course and selected-team invitation recipients, content, token links, SMTP rejection, retry, and acceptance state. |
+| [`emailIntegration.test.js`](../../../src/backend/tests/integration/emailIntegration.test.js) | Course and selected-team invitation recipients, content, token links, SMTP rejection, retry, and per-recipient acceptance in a mixed batch. |
 | [`evaluationManagement.test.js`](../../../src/backend/tests/integration/evaluationManagement.test.js) | Reminder recipients, subject and token link where asserted, and exclusion of completed or unselected students. |
 | [`accountSupport.test.js`](../../../src/backend/tests/integration/accountSupport.test.js) | Password-reset recipient, subject, and link matching the stored reset token. |
 
@@ -26,7 +28,7 @@ The supporting files also test API/database behavior. This record assigns IDs on
 
 ## 4. Test Cases
 
-TC-INT-200 through TC-INT-206 map to the seven scenarios expanded by the dedicated email suite. TC-INT-207 through TC-INT-209 identify existing assertions in the two supporting suites. A dash means the case has no direct regression-matrix target; it does not imply missing assertions.
+TC-INT-200 through TC-INT-206 and TC-INT-210 map to the dedicated email suite. TC-INT-207 through TC-INT-209 identify existing assertions in the two supporting suites. A dash means the case has no direct regression-matrix target; it does not imply missing assertions.
 
 | Test Case | Objective | Steps | Expected Result | Regression Target | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -40,6 +42,7 @@ TC-INT-200 through TC-INT-206 map to the seven scenarios expanded by the dedicat
 | TC-INT-207 | Verify pending-student reminder email | Seed accepted tokens and one completed evaluation; request course reminders; inspect Mailpit and database snapshot. | HTTP 200 reports one reminder; its sole recipient is the pending student, its subject names the course, its HTML contains that student's fixture token link, and stored state is unchanged. | — | [`evaluationManagement.test.js`](../../../src/backend/tests/integration/evaluationManagement.test.js) |
 | TC-INT-208 | Exclude completed and unselected reminder recipients | Request reminders for one completed and one pending selected student while another pending student is unselected; inspect Mailpit and state. | HTTP 200 reports one reminder; only the selected pending student receives a message containing the fixture token link. Stored state is unchanged. | — | [`evaluationManagement.test.js`](../../../src/backend/tests/integration/evaluationManagement.test.js) |
 | TC-INT-209 | Match password-reset email to stored token | Request a reset for a synthetic professor; inspect the captured message and stored reset token. | One message goes to the requested account with subject `Password Reset Request` and a link containing that account's stored reset token, not another professor's token. | — | [`accountSupport.test.js`](../../../src/backend/tests/integration/accountSupport.test.js) |
+| TC-INT-210 | Verify status after mixed SMTP acceptance | Send one course invitation batch to an allowed and a rejected recipient, then inspect Mailpit, stored invitation state, and course status. | HTTP 502 reports one sent and one failed. Mailpit captures the accepted recipient's invitation and only that student has an acceptance marker. Both students remain pending and unrelated course data is excluded. | REG-CW05-09 | [`emailIntegration.test.js`](../../../src/backend/tests/integration/emailIntegration.test.js) |
 
 Roster replacement and evaluation reset clear acceptance with the old invitation token. Existing tokens without recorded acceptance are not assigned guessed delivery history; those state transitions belong to the [API/database cases](./api-database-integration.md#4-test-cases).
 
@@ -60,9 +63,10 @@ The historical October 31, 2026 full integration run at revision `d0088f7` passe
 
 On November 13, 2026, the `fix/staging-invitations-teams` worktree rebased onto `dc5f32e` passed `npm run test:integration -- src/backend/tests/integration/emailIntegration.test.js src/backend/tests/integration/authorization.test.js`: 55 tests in two files (seven invitation and 48 authorization), exit 0, isolated project cleanup verified. The test backend explicitly uses a zero invitation interval with Mailpit; backend unit tests separately verify the ten-second default using fake timers. This local pass does not establish Mailtrap Free acceptance, Render behavior, or CI enforcement.
 
+On December 1, 2026, `npm run test:integration` on `test/mixed-smtp-zip-setup` based on `9b29e9d` passed 202 tests across 15 files, including the SMTP 550 assertion in TC-INT-210. Run `6de34838eff0b9b6` exited 0 and verified cleanup.
+
 ## 7. Limitations and Remaining Coverage
 
-- [REG-CW05-09](../../archive/plans/requirements/regression-test-matrix.md) remains **Partial**. Existing status assertions cover per-student state and totals, while invitation tests cover all-success or 100% rejection. No test sends to multiple intended recipients with only some SMTP-accepted, then checks each recipient's status and the documented aggregate outcome. No passing TC-INT case is assigned to that gap.
 - Mailpit acceptance does not prove external provider delivery, inbox placement, or a recipient opening the message. Browser navigation is covered separately in the [end-to-end testing record](./end-to-end-testing.md).
 - These integration cases do not exercise SMTP timeouts, authenticated staging SMTP, or failure/retry behavior for reminders and password-reset mail.
 - Frontend invitation-status presentation has separate unit tests; the cited combined backend run does not report their execution.
