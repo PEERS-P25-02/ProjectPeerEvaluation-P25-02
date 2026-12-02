@@ -1,6 +1,5 @@
 // These tests cover sign-in, account creation, and password recovery.
-// TLDR: render the page with mocked service calls and a memory router, then drive
-//       the forms as a user.
+// TLDR: render the app with mocked service calls and drive the forms as a user.
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -288,6 +287,49 @@ describe('LoginPage', () => {
         email: 'reset-test@example.com',
       },
     );
+  });
+
+  it('confirms a password update and returns to login after the API succeeds', async () => {
+    const user = userEvent.setup();
+    const token = 'synthetic-reset-token';
+    const password = 'ChangedSyntheticPassword123!';
+    window.history.pushState({}, '', `/#/reset-password/${token}`);
+    axios.post.mockResolvedValueOnce({
+      status: 200,
+      data: { message: 'Password updated successfully.' },
+    });
+
+    render(
+      <AuthProvider>
+        <App />
+      </AuthProvider>,
+    );
+
+    await user.type(screen.getByPlaceholderText('New Password'), password);
+    await user.type(
+      screen.getByPlaceholderText('Confirm New Password'),
+      password,
+    );
+    await user.click(screen.getByRole('button', { name: 'Update Password' }));
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://localhost:5000/api/auth/update-password',
+      { token, password },
+    );
+    expect(
+      await screen.findByText(
+        'Password updated successfully! You can now log in.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Professor Login' },
+        {
+          timeout: 4000,
+        },
+      ),
+    ).toBeInTheDocument();
   });
 
   it('shows an error message when a password reset request fails', async () => {

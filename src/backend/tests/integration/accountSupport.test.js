@@ -116,7 +116,6 @@ describe('account support API and database interactions', () => {
       sentinelBefore,
     );
 
-    // Captured SMTP proves association with the persisted token, not browser navigation.
     const messages = await waitForMessages(1);
     expect(messages).toHaveLength(1);
     expect(messages[0].To.map((recipient) => recipient.Address)).toEqual([
@@ -128,7 +127,12 @@ describe('account support API and database interactions', () => {
       `/api/v1/message/${messages[0].ID}`,
     );
     const content = await captured.json();
-    expect(content.HTML).toContain(`/reset-password/${stored.securityToken}`);
+    const link = URL.parse(content.HTML.match(/href="([^"]+)"/)?.[1] ?? '');
+    expect(link?.origin).toBe('http://localhost:3000');
+    expect(link?.pathname).toBe('/');
+    expect(link?.hash === `#/reset-password/${stored.securityToken}`).toBe(
+      true,
+    );
     expect(content.HTML).not.toContain(sentinelBefore.securityToken);
   });
 
