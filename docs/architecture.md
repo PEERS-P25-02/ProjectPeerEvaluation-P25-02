@@ -25,6 +25,14 @@ Vite loads the root `index.html`, uses the React plugin, and writes production a
 
 The API exposes `/api/health`, which reports HTTP 200 only when the MongoDB connection is ready (503 otherwise); it does not check SMTP. The supplied local, integration, and E2E MongoDB containers run as single-node replica sets because evaluation submission uses transactions. MongoDB data is stored in the named `mongodb_data` volume for local Compose, and in temporary `tmpfs` storage for integration and E2E runs. Compose health checks gate service startup on MongoDB readiness, Mailpit readiness, API health, and, where used, frontend health.
 
+## Current API behavior
+
+The API is mounted at `/api`. Course routes require a bearer JWT. Routes with `:course_id` also require course ownership. `POST /api/auth/login` issues the access JWT. `POST /api/auth/refresh` returns HTTP 501. See the [auth routes](../src/backend/routes/auth.js), [auth controller](../src/backend/controllers/authController.js), and [course routes](../src/backend/routes/courses.js).
+
+Course and team route IDs are MongoDB ObjectIds. Student update and delete routes take the student's MongoDB ObjectId. The individual student report route takes the roster's `student_id`. See the [student controller](../src/backend/controllers/studentController.js), [report controller](../src/backend/controllers/reportController.js), and [Student model](../src/backend/models/Student.js).
+
+The operation inventory lists the routes for priority workflows and supporting operations. See the [API/database operation inventory](./archive/implementation-records/api-database-operation-inventory.md).
+
 ## Source and image layout
 
 - `src/frontend/` contains the React app, pages, components, contexts, and browser API services. `src/index.jsx` is the browser entry point and `src/frontend/App.jsx` assembles routes and app state.

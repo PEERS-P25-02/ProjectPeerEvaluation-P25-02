@@ -1,20 +1,11 @@
-# Environment Variables for Render.com Deployment
+# Render and staging environment quick reference
 
-## Backend Service Environment Variables:
+Configure these values in the backend service. Use provider-issued values and keep credentials in the provider's secret settings.
 
-### Database
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/peer-eval
+- `MONGODB_URI` should be a MongoDB Atlas connection string, for example `mongodb+srv://<user>:<password>@<cluster>/<database>`.
+- `JWT_SECRET` must be a long random signing secret. Never use the example placeholder as a live value.
+- `FRONTEND_URL` should be the deployed frontend origin, for example `https://<frontend>.onrender.com`.
+- Authenticated SMTP uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`. Set `SMTP_FROM` to the approved sender and `SMTP_AUTH_REQUIRED=true`. Set `SMTP_SECURE` for the provider's TLS mode. `SMTP_INVITATION_INTERVAL_MS` defaults to 10,000 ms when unset.
+- Render supplies `PORT` at runtime.
 
-### Email Configuration (Gmail example)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-SMTP_FROM=your-email@gmail.com
-
-### Frontend URL (will be provided after frontend deployment)
-FRONTEND_URL=https://your-frontend-url.onrender.com
-
-### Optional
-NODE_ENV=production
-PORT=5000
+The optional GitHub Actions variable `STAGING_BACKEND_URL` overrides the staging backend origin. Supply a bare HTTPS origin. The workflow appends `/api` and passes it as `VITE_API_BASE_URL` when building the frontend image. Changing the frontend API URL requires a new image build. See `docs/staging-operations.md#configuration` for staging configuration and `.env.example` for local development examples.

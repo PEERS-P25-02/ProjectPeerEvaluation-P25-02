@@ -1,3 +1,8 @@
+# Historical project structure
+
+This tree shows the previous team's repository layout, including its historical `LICENSE` entry. See the [current source and image layout](../../../../architecture.md#source-and-image-layout).
+
+````text
 peer-evaluation-system/
 ├── docs/
 │   ├── requirements/
@@ -42,3 +47,4 @@ peer-evaluation-system/
 ├── CONTRIBUTING.md
 ├── README.md
 └── public/
+````

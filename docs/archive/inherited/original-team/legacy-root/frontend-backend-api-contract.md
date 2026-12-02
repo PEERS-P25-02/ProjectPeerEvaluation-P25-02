@@ -1,3 +1,5 @@
+> Historical contract inherited from the previous team. Endpoint and data descriptions may not match the current API. See the current [architecture and API behavior](../../../../architecture.md) and [API/database operation inventory](../../../implementation-records/api-database-operation-inventory.md).
+
 # Frontend-Backend Communication Terms and API Contract
 
 ## Authentication Terms
