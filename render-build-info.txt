@@ -1,13 +1,8 @@
-# Build settings for Render.com
+# Current container build and staging delivery reference
 
-# Backend build command
-cd src/backend && npm install
+- Frontend image uses `Dockerfile` with build context `.`. Node builds the Vite app and Nginx serves it.
+- Backend image uses `src/backend/Dockerfile` with build context `src/backend`. Node runs the Express API.
+- GitHub Actions builds and publishes both images to GHCR after eligible CI succeeds on `main`. Images receive the source SHA tag and are handed off as immutable digest references.
+- Render deploys both services by digest. The frontend image receives `STAGING_BACKEND_URL` plus `/api` at build time.
 
-# Backend start command  
-cd src/backend && node index.js
-
-# Frontend build command
-cd src/frontend && npm install && npm run build
-
-# Frontend publish directory
-src/frontend/build
+See `docs/ci-cd.md` for workflow eligibility and `docs/staging-operations.md` for deployment and verification.

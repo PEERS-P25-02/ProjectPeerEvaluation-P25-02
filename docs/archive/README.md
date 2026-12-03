@@ -10,7 +10,7 @@ evidence.
 ## Categories
 
 - [Inherited original-team documents](./inherited/original-team) preserve
-  materials produced by the previous team.
+  materials produced by the previous team. The legacy root archive preserves the old [project tree](./inherited/original-team/legacy-root/project-structure.md), proposed [API contract](./inherited/original-team/legacy-root/frontend-backend-api-contract.md), and [frontend integration guide](./inherited/original-team/legacy-root/frontend-backend-integration-guide.md).
 - [Assessment baseline](./inherited/assessment-baseline) preserves reports about
   the application and development environment as assessed at the time.
 - [Modernization plans](./plans) preserve planning documents retained for their design intent; they are historical guidance and do not supersede validated requirements or implementation records.

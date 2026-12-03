@@ -1,9 +1,14 @@
+# Historical frontend integration guide
+
+This inherited guide describes the previous team's Create React App setup. See [Development for current Vite setup](../../../../development.md#standalone-frontend-image) and [Architecture for current API behavior](../../../../architecture.md#current-api-behavior).
+
+````text
 ================================================================================
 PEER EVALUATION SYSTEM - FRONTEND INTEGRATION GUIDE FOR BACKEND DEVELOPERS
 ================================================================================
 Document Version: 1.0
 Date: 09/04/2025
-Frontend Lead: Sameer Khan & Deangela Saad
+Frontend Lead: [name omitted]
 Purpose: Guide backend developers on frontend requirements and integration points
 
 ================================================================================
@@ -418,7 +423,7 @@ AuthContext:
 {
   isAuthenticated: boolean,
   professor: Professor | null,
-  token: string | null,
+  token: <redacted example token>
   login: (email, password) => Promise,
   logout: () => void,
   refreshToken: () => Promise
@@ -505,9 +510,9 @@ CSV Upload Requirements:
 Sample CSV Format:
 -----------------
 student_id,name,email,team_name
-001234567,John Doe,john.doe@university.edu,Team Alpha
-001234568,Jane Smith,jane.smith@university.edu,Team Alpha
-001234569,Bob Johnson,bob.johnson@university.edu,Team Beta
+001234567,Student One,student1@example.com,Team Alpha
+001234568,Student Two,student2@example.com,Team Alpha
+001234569,Student Three,student3@example.com,Team Beta
 
 Excel Upload Requirements:
 -------------------------
@@ -611,18 +616,18 @@ Frontend Test User Expectations:
 The frontend expects these test accounts to be available in development:
 
 1. Professor Account:
-   Email: test.professor@university.edu
-   Password: TestPass123!
+   Email: student4@example.com
+   Password: <redacted example credential>
    MFA: disabled
 
 2. Professor with MFA:
-   Email: secure.professor@university.edu
-   Password: SecurePass123!
+   Email: student5@example.com
+   Password: <redacted example credential>
    MFA: enabled
 
 3. Student Evaluation Links:
-   Token: test-token-123
-   Token: test-token-456
+   Token: <redacted example token>
+   Token: <redacted example token>
 
 Test Data Requirements:
 ----------------------
@@ -728,4 +733,4 @@ BACKEND CHECKLIST
 □ Set up rate limiting
 □ Implement data validation
 □ Configure HTTPS for production
-
+````
