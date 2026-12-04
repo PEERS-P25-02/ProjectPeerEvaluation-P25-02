@@ -12,6 +12,37 @@ tests use isolated disposable MongoDB and Mailpit services. Staging uses its own
 hosted services and a reusable synthetic fixture. See [development](development.md)
 and [testing](testing.md) for local and CI setup and test isolation.
 
+## Deployment owner handover
+
+1. Use [Getting started](getting-started.md) to run PEERS locally with Docker
+   Compose, MongoDB, and Mailpit.
+2. Arrange access to the team GitHub repository (`peers-p25-02/ProjectPeerEvaluation-P25-02`),
+   including Actions settings, runs, and artifacts, and both GHCR packages. In the
+   Render workspace, confirm access to both staging web services and that each
+   can pull its configured image. Arrange access to the staging MongoDB Atlas
+   project, including database users and network access, and to the Mailtrap
+   sandbox inbox and SMTP settings.
+3. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
+   Under **Secrets**, confirm `RENDER_API_KEY` and `STAGING_EVALUATION_TOKEN`
+   are configured for staging deployment and rollback. Confirm `NVD_API_KEY`
+   is configured for the [Dependency-Check database updater](../.github/workflows/security.yml).
+   Obtain a key from NVD if the updater secret needs to be set. GitHub Actions
+   supplies `GITHUB_TOKEN` automatically. Under **Variables**, confirm
+   `BACKEND_SERVICE_ID` and `FRONTEND_SERVICE_ID` and review any optional name
+   or URL overrides listed in [Configuration](#configuration).
+4. In Render, open the backend service's **Environment** page and verify its
+   Atlas connection, JWT secret, frontend origin, and Mailtrap SMTP settings
+   against [Configuration](#configuration) and the [Render environment reference](../render-env-variables.txt).
+   CD sets `VITE_API_BASE_URL` from the staging backend origin plus `/api` when it
+   builds the frontend image.
+5. Confirm the configured token points to an existing, unsubmitted synthetic
+   staging evaluation. Use the [fixture recovery procedure](archive/implementation-records/staging-smoke-tests.md#manual-fixture-recovery-or-token-rotation)
+   if it needs repair or rotation.
+6. Verify a CD run for an eligible two-parent merge at the `main` tip after its
+   push CI succeeds. Follow [Monitor a deployment](#monitor-a-deployment) through
+   image publication, both Render deployments, backend health, all smoke checks,
+   evidence validation, and the verified success-history job.
+
 ## Configuration
 
 Configure these settings in the appropriate service, without recording their

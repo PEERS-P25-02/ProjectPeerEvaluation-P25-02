@@ -11,7 +11,7 @@ materials, earlier plans, and dated implementation evidence.
 - [Architecture](./architecture.md)
 - [Testing](./testing.md)
 - [CI/CD](./ci-cd.md)
-- [Staging operations](./staging-operations.md)
+- [Staging operations](./staging-operations.md), including the [deployment owner handover](./staging-operations.md#deployment-owner-handover)
 
 ## Requirements
 

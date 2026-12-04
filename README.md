@@ -2,6 +2,12 @@
 
 PEERS is a React application with an Express API for course and team management, student peer evaluations, email invitations and reminders, and evaluation reports. The project uses MongoDB for application data.
 
+## Project handover
+
+Team P25-02 developed PEERS for Dr. Geetika Vyas ([@geetikavyas](https://github.com/geetikavyas)). At handover, Dr. Vyas will take over administration of the project repository.
+
+See the [local setup guide](docs/getting-started.md) to build and run PEERS. The [deployment owner handover](docs/staging-operations.md#deployment-owner-handover) lists the accounts, permissions, and settings needed to deploy and verify staging.
+
 ## Prerequisites
 
 - Git if cloning the repository
